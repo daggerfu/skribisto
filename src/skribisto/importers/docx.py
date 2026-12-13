@@ -15,10 +15,11 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from itertools import count
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from docx import Document
 from docx.oxml.ns import qn
@@ -345,7 +346,7 @@ def convert_with_python_docx(
     code_language = "text"
 
     def flush_code() -> None:
-        nonlocal code_buffer
+        nonlocal code_buffer, code_language
         if not code_buffer:
             return
         blocks.append(f"```{code_language}\n" + "\n".join(code_buffer) + "\n```\n")

@@ -128,7 +128,9 @@ def _split_headings(
             current = []
             return
         title = current_title or _title_from_body(body) or default_title
-        title, body = _strip_first_heading(body) if current_title is None else (title, body)
+        if current_title is None:
+            stripped_title, body = _strip_first_heading(body)
+            title = stripped_title or title
         chapters.append(
             RawChapter(
                 part=current_part,

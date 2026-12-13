@@ -119,7 +119,10 @@ def _figures_to_markdown(text: str) -> str:
 
 def _postprocess_tex(text: str, placeholders: dict[str, str]) -> str:
     for key, value in placeholders.items():
-        text = re.sub(rf"(?m)^\s*{key}\s*$", lambda _m, v=value: v, text)
+        def replace_line(_match: re.Match[str], replacement: str = value) -> str:
+            return replacement
+
+        text = re.sub(rf"(?m)^\s*{key}\s*$", replace_line, text)
         text = text.replace(key, value)
 
     def quote(match: re.Match[str]) -> str:
@@ -376,7 +379,6 @@ def build_latex(
     only: str | None = None,
     converter: str = "auto",
 ) -> LatexResult:
-    book = project.book
     target = out_dir or (project.out_dir / "latex")
     target = target.expanduser().resolve()
     chapters_dir = target / "chapters"

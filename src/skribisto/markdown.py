@@ -141,7 +141,7 @@ class FormulaRenderer:
         if not self.enabled or not source.strip():
             return None
         latex = self._latex(source)
-        key = hashlib.sha1(f"{latex}|{self.dpi}".encode("utf-8")).hexdigest()[:20]
+        key = hashlib.sha1(f"{latex}|{self.dpi}".encode()).hexdigest()[:20]
         if key in self._memory:
             return self._memory[key]
         self.cache_dir.mkdir(parents=True, exist_ok=True)

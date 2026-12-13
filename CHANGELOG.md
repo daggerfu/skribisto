@@ -5,6 +5,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- `uv.lock` для воспроизводимой установки зависимостей.
+- Тесты `init`/`scaffold`: demo, ru/en, пресеты, dry-run, `--force`,
+  кастомные главы.
+
+### Fixed
+
+- CI: устранены ошибки `ruff` и `mypy` (неиспользуемые импорты, типы,
+  область видимости `code_language`, затенение `report` в `build --strict`).
+
 ## [0.1.0] — 2026-12-13
 
 ### Added

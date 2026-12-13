@@ -7,7 +7,7 @@ import re
 import shutil
 import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -508,7 +508,7 @@ def import_document(
             )
 
         imported_at = (
-            datetime.now(timezone.utc)
+            datetime.now(UTC)
             .replace(microsecond=0)
             .isoformat()
             .replace("+00:00", "Z")
@@ -557,10 +557,9 @@ def import_document(
             )
 
         copied_source = target / "import" / source.name
-        if keep_source:
-            if source.resolve() != copied_source.resolve():
-                copied_source.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, copied_source)
+        if keep_source and source.resolve() != copied_source.resolve():
+            copied_source.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, copied_source)
 
         for original, relative in pending.items():
             destination = target / relative

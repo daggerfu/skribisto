@@ -10,8 +10,10 @@ import os
 import threading
 import time
 import webbrowser
+from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import click
 from rich.console import Console
@@ -21,9 +23,9 @@ from rich.table import Table
 from rich.tree import Tree
 
 from skribisto import __version__
-from skribisto.chapters import count_words, parse_all
+from skribisto.chapters import parse_all
 from skribisto.check import check_project
-from skribisto.config import Book, Chapter
+from skribisto.config import Book
 from skribisto.doc_import import import_document
 from skribisto.doctor import run_doctor
 from skribisto.errors import BuildError, ConfigError, ProjectNotFound, SkribistoError
@@ -44,12 +46,8 @@ from skribisto.plan import sync_plan
 from skribisto.project import Project
 from skribisto.scaffold import (
     DEFAULT_PRESET,
-    AdoptResult,
-    InitResult,
     adopt_project,
-    default_edition,
     init_project,
-    today_text,
 )
 from skribisto.templating import preset_names, render
 from skribisto.tex_engine import compile_pdf, find_engine
@@ -148,10 +146,8 @@ def _print_tree(console: Console, root: Path, files: list[str]) -> None:
 
 
 def _open(path: Path) -> None:
-    try:
+    with suppress(Exception):
         webbrowser.open(path.resolve().as_uri())
-    except Exception:
-        pass
 
 
 # ---------------------------------------------------------------------------
@@ -909,9 +905,9 @@ def build_cmd(
     console = _console(ctx)
 
     if strict:
-        report = check_project(project, strict=True)
-        if not report.ok:
-            for issue in report.issues:
+        check_report = check_project(project, strict=True)
+        if not check_report.ok:
+            for issue in check_report.issues:
                 console.print(f"{issue.severity.upper():<5} {escape(issue.format())}")
             raise click.exceptions.Exit(1)
 

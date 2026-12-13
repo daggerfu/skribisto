@@ -6,7 +6,6 @@ works even when TeX, Pandoc, LibreOffice, or WeasyPrint are missing.
 
 from __future__ import annotations
 
-import importlib.util
 import platform
 import shutil
 import subprocess

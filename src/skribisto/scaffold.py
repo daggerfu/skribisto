@@ -15,9 +15,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from skribisto import __version__
 from skribisto.chapters import count_words
-from skribisto.config import Book, load_book
+from skribisto.config import load_book
 from skribisto.errors import ConfigError
 from skribisto.i18n import month_name, normalize_lang
 from skribisto.numbering import (
@@ -28,8 +27,8 @@ from skribisto.numbering import (
 )
 from skribisto.templating import (
     TEMPLATES,
-    localized,
     load_preset,
+    localized,
     preset_names,
     render,
 )
