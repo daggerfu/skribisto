@@ -10,11 +10,15 @@
 - `uv.lock` для воспроизводимой установки зависимостей.
 - Тесты `init`/`scaffold`: demo, ru/en, пресеты, dry-run, `--force`,
   кастомные главы.
+- Тесты M2: разбор глав, правила `check`, CLI `add`/`list`/`status`/`check`/
+  `plan --sync`, сохранение комментариев YAML.
 
 ### Fixed
 
 - CI: устранены ошибки `ruff` и `mypy` (неиспользуемые импорты, типы,
   область видимости `code_language`, затенение `report` в `build --strict`).
+- `heading_anchor`: корректный fallback для главы без номера и заголовка
+  (раньше получалось `chapter-chapter-N`).
 
 ## [0.1.0] — 2026-12-13
 

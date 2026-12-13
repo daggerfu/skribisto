@@ -142,5 +142,6 @@ def heading_anchor(number: str, title: str, index: int) -> str:
     clean = re.sub(r"[^\w]+", "-", title.lower(), flags=re.UNICODE).strip("-")
     prefix = re.sub(r"[^\w]+", "-", number.lower(), flags=re.UNICODE).strip("-")
     parts = [part for part in (prefix, clean) if part]
-    value = "-".join(parts) or f"chapter-{index}"
-    return f"chapter-{value}"
+    if not parts:
+        return f"chapter-{index}"
+    return f"chapter-{'-'.join(parts)}"
