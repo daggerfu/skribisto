@@ -15,6 +15,11 @@
 - Тесты M3: Markdown (include/snippet/формулы/callout/код), сборка HTML,
   demo PDF, TOC с номерами страниц, `build --only/--format/--no-tex/--open`,
   `preview`.
+- Тесты M4: экспорт LaTeX (main/preamble/chapters, формулы, рисунки,
+  `--only`), резервные шрифты, английский polyglossia, поиск и запуск
+  движка, `doctor --latex`, опциональная компиляция при наличии TeX.
+- Тесты разбиения Markdown для импорта: заголовки, части, разрывы страниц,
+  regex, слияние коротких глав.
 
 ### Fixed
 
@@ -23,6 +28,17 @@
 - `heading_anchor`: корректный fallback для главы без номера и заголовка
   (раньше получалось `chapter-chapter-N`).
 - Оглавление PDF теперь содержит номера страниц (`target-counter`).
+- LaTeX: `\IfFontExistsTF` и резервные шрифты, правильный
+  `\setdefaultlanguage` для ru/en, абсолютные пути `\graphicspath`, подписи
+  figure и недостающие хелперы Pandoc (`\tightlist`, `\pandocbounded`).
+- LaTeX: убран конфликт `caption` с таблицами Pandoc
+  (`No counter 'none' defined`); поддержаны старый и новый флаги отключения
+  подсветки Pandoc. PDF проверен реальной компиляцией Tectonic.
+- LaTeX fallback: экранирование спецсимволов, сохранение формул, корректные
+  окружения для списков, таблиц, цитат и рисунков.
+- `import`: `auto` действительно объединяет короткие главы, `--split none`
+  игнорирует разрывы, regex без совпадений даёт ошибку, `target_words` не
+  завышается до 250, отчёт получает корректный отступ.
 
 ## [0.1.0] — 2026-12-13
 

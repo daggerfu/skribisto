@@ -30,7 +30,9 @@ fonts:
 ```
 
 `doctor` показывает, какие шрифты найдены. В CI/контейнерах часто нужен
-`fonts-liberation` или `fonts-dejavu`.
+`fonts-liberation` или `fonts-dejavu`. В LaTeX `preamble.tex` проверяет
+шрифт через `\IfFontExistsTF` и откатывается на DejaVu/Liberation/TeX Gyre,
+поэтому книга собирается даже без точного шрифта из `book.yaml`.
 
 ## Pandoc не найден
 

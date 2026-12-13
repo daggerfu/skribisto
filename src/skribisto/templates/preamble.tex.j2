@@ -2,8 +2,8 @@
 \usepackage{iftex}
 \usepackage{fontspec}
 \usepackage{polyglossia}
-\setdefaultlanguage{% raw %}{{% endraw %}{{ language }}{% raw %}}{% endraw %}
-\setotherlanguage{english}
+\setdefaultlanguage{ {{- default_language -}} }
+\setotherlanguage{ {{- other_language -}} }
 
 \usepackage{geometry}
 \geometry{a4paper, left=21mm, right=21mm, top=20mm, bottom=19mm}
@@ -14,7 +14,6 @@
 \usepackage{calc}
 \usepackage{ragged2e}
 \usepackage{enumitem}
-\usepackage{caption}
 \usepackage{etoolbox}
 \usepackage{microtype}
 \usepackage{xcolor}
@@ -35,15 +34,21 @@
   colorlinks=true,
   linkcolor=skribistoaccent,
   urlcolor=skribistoaccent,
-  pdftitle={ {{ title_tex }} },
-  pdfauthor={ {{ author_tex }} }
+  pdftitle={ {{- title_tex -}} },
+  pdfauthor={ {{- author_tex -}} }
 }
 
-{% raw %}\graphicspath{{./}{assets/}{figures/}{chapters/}}{% endraw %}
+\graphicspath{ {{- graphics_paths -}} }
 
-\setmainfont{% raw %}{{% endraw %}{{ fonts.main }}{% raw %}}{% endraw %}
-\setsansfont{% raw %}{{% endraw %}{{ fonts.sans }}{% raw %}}{% endraw %}
-\setmonofont{% raw %}{{% endraw %}{{ fonts.mono }}{% raw %}}{% endraw %}
+% Helpers normally supplied by Pandoc's standalone template.  Skribisto
+% converts fragments, so provide them here as a safety net.
+{% raw %}\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[2][]{#2}{% endraw %}
+
+{{ main_font }}
+{{ sans_font }}
+{{ mono_font }}
 
 \titleformat{\chapter}[display]
   {\normalfont\sffamily\Huge\bfseries}

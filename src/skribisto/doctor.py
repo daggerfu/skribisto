@@ -25,7 +25,6 @@ LATEX_PACKAGES = (
     "booktabs.sty",
     "longtable.sty",
     "enumitem.sty",
-    "caption.sty",
     "tcolorbox.sty",
     "fvextra.sty",
     "tocloft.sty",
