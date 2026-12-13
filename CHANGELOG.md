@@ -12,6 +12,9 @@
   кастомные главы.
 - Тесты M2: разбор глав, правила `check`, CLI `add`/`list`/`status`/`check`/
   `plan --sync`, сохранение комментариев YAML.
+- Тесты M3: Markdown (include/snippet/формулы/callout/код), сборка HTML,
+  demo PDF, TOC с номерами страниц, `build --only/--format/--no-tex/--open`,
+  `preview`.
 
 ### Fixed
 
@@ -19,6 +22,7 @@
   область видимости `code_language`, затенение `report` в `build --strict`).
 - `heading_anchor`: корректный fallback для главы без номера и заголовка
   (раньше получалось `chapter-chapter-N`).
+- Оглавление PDF теперь содержит номера страниц (`target-counter`).
 
 ## [0.1.0] — 2026-12-13
 

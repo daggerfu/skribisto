@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from click.testing import CliRunner
+from pypdf import PdfReader
 
 from skribisto.chapters import parse_chapter
 from skribisto.cli import main
@@ -200,3 +201,83 @@ def test_project_not_found_is_clean_error(tmp_path: Path) -> None:
     assert result.exit_code != 0
     assert "Traceback" not in result.output
     assert "book.yaml" in result.output
+
+
+def test_build_demo_writes_html_and_pdf(demo_copy: Path) -> None:
+    payload = _json(_run(demo_copy, "build", "--json"))
+
+    html_path = Path(payload["html"])
+    pdf_path = Path(payload["pdf"])
+    assert payload["pipeline"] == "weasyprint"
+    assert payload["pages"] > 0
+    assert payload["words"] > 0
+    assert html_path.is_file()
+    assert pdf_path.is_file()
+    assert len(PdfReader(str(pdf_path)).pages) == payload["pages"]
+
+
+def test_build_html_only(demo_copy: Path) -> None:
+    payload = _json(_run(demo_copy, "build", "--format", "html", "--json"))
+
+    assert payload["html"] is not None
+    assert payload["pdf"] is None
+    assert payload["pages"] == 0
+    assert Path(payload["html"]).is_file()
+    assert not (demo_copy / "out" / "book.pdf").exists()
+
+
+def test_build_only_chapter(demo_copy: Path) -> None:
+    payload = _json(_run(demo_copy, "build", "--only", "1", "--json"))
+
+    assert Path(payload["html"]).name == "book-1.html"
+    assert Path(payload["pdf"]).name == "book-1.pdf"
+    assert payload["pages"] > 0
+    html_text = Path(payload["html"]).read_text(encoding="utf-8")
+    assert "Решение как модель" in html_text
+    assert "Практика" not in html_text
+
+
+def test_build_no_tex_alias(demo_copy: Path) -> None:
+    payload = _json(_run(demo_copy, "build", "--no-tex", "--format", "html", "--json"))
+
+    assert payload["pipeline"] == "weasyprint"
+    assert Path(payload["html"]).is_file()
+
+
+def test_build_strict_blocks_on_warnings(demo_copy: Path) -> None:
+    result = _run(demo_copy, "build", "--strict", "--format", "html")
+
+    assert result.exit_code == 1
+    assert "WARN" in result.output
+    assert not (demo_copy / "out" / "book.html").exists()
+
+
+def test_build_open_calls_browser(demo_copy: Path, monkeypatch) -> None:
+    opened: list[Path] = []
+    monkeypatch.setattr("skribisto.cli._open", opened.append)
+
+    result = _run(demo_copy, "build", "--format", "html", "--open")
+
+    assert result.exit_code == 0, result.output
+    assert opened == [demo_copy / "out" / "book.html"]
+
+
+def test_preview_builds_and_serves(demo_copy: Path, monkeypatch) -> None:
+    class FakeServer:
+        def __init__(self, address, handler) -> None:
+            self.address = address
+            self.handler = handler
+
+        def serve_forever(self) -> None:
+            raise KeyboardInterrupt
+
+        def server_close(self) -> None:
+            pass
+
+    monkeypatch.setattr("http.server.ThreadingHTTPServer", FakeServer)
+
+    result = _run(demo_copy, "preview", "--no-open")
+
+    assert result.exit_code == 0, result.output
+    assert (demo_copy / "out" / "book.html").is_file()
+    assert "Preview:" in result.output

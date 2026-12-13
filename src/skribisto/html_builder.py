@@ -141,13 +141,15 @@ def _toc(project: Project, chapters: list[BuiltChapter]) -> str:
         )
         entries.append(
             f'<a class="toc-entry toc-chapter" href="#{built.anchor}">'
-            f'{number}<span class="toc-name">{escape_html(built.chapter.title)}</span></a>'
+            f'{number}<span class="toc-name">{escape_html(built.chapter.title)}</span>'
+            f'<span class="toc-page" data-target="#{built.anchor}"></span></a>'
         )
         if project.book.build.toc_depth >= 2:
             for anchor, title in built.sections:
                 entries.append(
                     f'<a class="toc-entry toc-section" href="#{anchor}">'
-                    f'<span class="toc-name">{escape_html(title)}</span></a>'
+                    f'<span class="toc-name">{escape_html(title)}</span>'
+                    f'<span class="toc-page" data-target="#{anchor}"></span></a>'
                 )
     return f'<nav class="toc">{"".join(entries)}</nav>'
 

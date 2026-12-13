@@ -198,8 +198,13 @@ body {
 }
 
 .toc-entry .toc-name::after {
-  content: " " leader(".");
-  color: #aaa;
+  content: "";
+}
+
+.toc-entry .toc-page::before {
+  content: leader(".") target-counter(attr(data-target), page);
+  color: #888;
+  font-weight: 400;
 }
 
 .toc-entry .toc-number::after {
