@@ -498,7 +498,7 @@ def import_document(
                     number=number,
                     part=part,
                     role=role,
-                    target_words=max(250, int(round(words * 1.1))),
+                    target_words=max(1, int(round(words * 1.1))),
                     skip_exercises=True,
                     description=_description(body),
                     file=file_name,

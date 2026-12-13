@@ -71,23 +71,30 @@ def _split_regex(
     default_part: str,
     default_title: str,
 ) -> SplitResult:
-    regex = re.compile(pattern)
+    try:
+        regex = re.compile(pattern)
+    except re.error as exc:
+        raise ValueError(f"Некорректное регулярное выражение / invalid regex: {exc}") from exc
     result = SplitResult(strategy="regex")
     chunks: list[tuple[str | None, list[str]]] = []
     current_title: str | None = None
     current: list[str] = []
     in_fence = False
+    matched = 0
     for line in text.splitlines():
         if FENCE_RE.match(line.strip()):
             in_fence = not in_fence
         match = None if in_fence else regex.search(line)
         if match:
+            matched += 1
             if current or current_title is not None:
                 chunks.append((current_title, current))
             current_title = (match.group(1) if match.groups() else None) or line.strip()
             current = []
             continue
         current.append(line)
+    if matched == 0:
+        raise ValueError(f"Regex не нашёл ни одной главы / regex matched no chapters: {pattern}")
     chunks.append((current_title, current))
     for index, (title, lines) in enumerate(chunks, start=1):
         body = _clean_body(lines)
@@ -327,7 +334,7 @@ def split_markdown(
             )
     elif mode == "none":
         result = _split_page_breaks(
-            text,
+            text.replace(PAGEBREAK, "\n\n"),
             default_part=default_part,
             default_title=default_title,
         )
@@ -336,7 +343,7 @@ def split_markdown(
         raise ValueError(f"Неизвестный режим разбиения / unknown split mode: {split}")
 
     if min_words > 0:
-        if mode == "auto":
+        if split == "auto":
             result = _merge_short(result, min_words)
         else:
             for chapter in result.chapters:
