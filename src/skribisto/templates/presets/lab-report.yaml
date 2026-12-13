@@ -1,0 +1,71 @@
+name: lab-report
+description:
+  ru: Лабораторная работа
+  en: Lab report
+parts:
+  - name:
+      ru: Цель
+      en: Objective
+    chapters:
+      - title:
+          ru: Цель работы
+          en: Objective
+        role: intro
+        target_words: 600
+        skip_exercises: true
+  - name:
+      ru: 1. Теория
+      en: 1. Theory
+    chapters:
+      - title:
+          ru: Теория
+          en: Theory
+        role: theory
+        target_words: 1800
+  - name:
+      ru: 2. Установка
+      en: 2. Setup
+    chapters:
+      - title:
+          ru: Экспериментальная установка
+          en: Experimental setup
+        role: method
+        target_words: 1600
+  - name:
+      ru: 3. Методика
+      en: 3. Procedure
+    chapters:
+      - title:
+          ru: Методика
+          en: Procedure
+        role: method
+        target_words: 1600
+  - name:
+      ru: 4. Результаты
+      en: 4. Results
+    chapters:
+      - title:
+          ru: Результаты
+          en: Results
+        role: results
+        target_words: 2000
+  - name:
+      ru: 5. Выводы
+      en: 5. Conclusions
+    chapters:
+      - title:
+          ru: Выводы
+          en: Conclusions
+        role: conclusion
+        target_words: 1000
+        skip_exercises: true
+  - name:
+      ru: Приложения
+      en: Appendices
+    chapters:
+      - title:
+          ru: Приложение А
+          en: Appendix A
+        role: appendix
+        target_words: 800
+        skip_exercises: true

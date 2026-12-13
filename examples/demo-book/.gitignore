@@ -1,0 +1,27 @@
+# Build artifacts
+out/*
+!out/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Local tools and OS files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Formula cache and temporary files
+out/.cache/
+*.aux
+*.log
+*.toc
+*.out

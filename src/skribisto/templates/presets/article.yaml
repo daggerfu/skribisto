@@ -1,0 +1,81 @@
+name: article
+description:
+  ru: Научная статья
+  en: Research article
+parts:
+  - name:
+      ru: Аннотация
+      en: Abstract
+    chapters:
+      - title:
+          ru: Аннотация
+          en: Abstract
+        role: intro
+        target_words: 500
+        skip_exercises: true
+  - name:
+      ru: 1. Введение
+      en: 1. Introduction
+    chapters:
+      - title:
+          ru: Введение
+          en: Introduction
+        role: intro
+        target_words: 1600
+        skip_exercises: true
+  - name:
+      ru: 2. Обзор
+      en: 2. Review
+    chapters:
+      - title:
+          ru: Обзор литературы
+          en: Literature review
+        role: theory
+        target_words: 2500
+  - name:
+      ru: 3. Метод
+      en: 3. Method
+    chapters:
+      - title:
+          ru: Метод
+          en: Method
+        role: method
+        target_words: 2200
+  - name:
+      ru: 4. Результаты
+      en: 4. Results
+    chapters:
+      - title:
+          ru: Результаты
+          en: Results
+        role: results
+        target_words: 2500
+  - name:
+      ru: 5. Обсуждение
+      en: 5. Discussion
+    chapters:
+      - title:
+          ru: Обсуждение
+          en: Discussion
+        role: discussion
+        target_words: 2200
+  - name:
+      ru: 6. Заключение
+      en: 6. Conclusion
+    chapters:
+      - title:
+          ru: Заключение
+          en: Conclusion
+        role: conclusion
+        target_words: 900
+        skip_exercises: true
+  - name:
+      ru: Источники
+      en: Sources
+    chapters:
+      - title:
+          ru: Источники
+          en: References
+        role: sources
+        target_words: 800
+        skip_exercises: true

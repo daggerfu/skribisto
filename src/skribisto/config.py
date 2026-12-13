@@ -102,7 +102,7 @@ class Part(BaseModel):
 
 
 class Book(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     skribisto: int = 1
     title: str = "Untitled"
@@ -118,6 +118,7 @@ class Book(BaseModel):
     fonts: Fonts = Field(default_factory=Fonts)
     parts: list[Part] = Field(default_factory=list)
     titlepage: dict[str, str] = Field(default_factory=dict)
+    import_meta: ImportMeta | None = Field(default=None, alias="import")
 
     @model_validator(mode="after")
     def _legacy_cover(self) -> Book:

@@ -1,0 +1,84 @@
+# Book "{{ title }}": authoring brief
+
+## Voice and language
+
+- Book language: **{{ lang }}**.
+- Address the reader directly, without filler or corporate jargon.
+- One idea per paragraph; concrete examples beat general claims.
+- Introduce terms on first use and keep them consistent afterwards.
+
+## Chapter file contract
+
+- Chapters live in `{{ chapters_dir }}/`.
+- Each file has exactly one H1 and it matches `title` in `book.yaml`.
+- H2 headings are numbered `<chapter>.<k>`.
+- The last section is `## Exercises` unless `skip_exercises: true`.
+- Code uses fenced blocks with a language.
+- Tables are pipe tables without merged cells.
+- Raw HTML is allowed only for `<figure>`, formulas, and includes.
+
+## Includes
+
+```markdown
+<!-- include: code/python/example.py -->
+<!-- include: code/python/example.py lang=python title="example.py" -->
+<!-- snippet: data/ch01-overview.md -->
+```
+
+Paths are relative to the project root. Includes insert code, snippets
+insert Markdown. Files must exist and must stay inside the project.
+
+## Figures
+
+```html
+<figure>
+  <img src="figures/ch01.png" alt="...">
+  <figcaption>Fig. 1.1. Caption. Source: ...</figcaption>
+</figure>
+```
+
+Captions start with "Fig. N.M.". Store images in `figures/`; imported
+images go to `figures/imported/`.
+
+## Callouts and formulas
+
+The lead of a callout is a bold label: `> **Trap.** …`. Supported labels
+include Trap, Practice, Under the hood, Source, Summary, Definition, Rule,
+Caveat, and their Russian equivalents.
+
+Inline math: `$...$`. Display math: `$$...$$`. Formula card:
+
+```markdown
+:::formula Name
+$$
+...
+$$
+Note: explanation.
+:::
+```
+
+## Length and depth
+
+- Target book size: {{ total_words or "—" }} words.
+- Average chapter: {{ average_words or "2,500–3,500" }} words.
+- Do not pad; one strong example is better than three weak ones.
+- A chapter below 60% of its target probably needs another section.
+
+## Facts and sources
+
+- Numbers, dates, quotations, and contested claims need sources.
+- Sources live in a dedicated `Sources` chapter.
+- Do not use relative links between chapters; refer to "chapter N".
+
+## Coordination rules
+
+- `book.yaml` is the only source of structure. Use `skribisto add`;
+  do not reorder chapters by hand.
+- Before committing: `skribisto check --strict`.
+- Before a release: `skribisto build`, then inspect the PDF and TOC.
+- `out/` is not committed.
+{% if import_meta %}
+- This project was imported from `{{ import_meta.source }}`; see
+  `import/report.md` for conversion losses. Markdown is canonical, TeX is
+  a derived artifact.
+{% endif %}

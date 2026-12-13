@@ -1,0 +1,33 @@
+# Changelog
+
+Все заметные изменения проекта. Формат — [Keep a Changelog](https://keepachangelog.com/),
+версии — [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] — 2026-12-13
+
+### Added
+
+- `init` с пресетами (12 штук), шаблонами ru/en и демо-книгой.
+- `adopt` для существующих проектов с сохранением `src/`, `figures/`,
+  `data/`, `theme/` и без перезаписи `book.yaml`.
+- `import` для `.docx` и `.doc`: разбиение по заголовкам, разрывам страниц
+  или регулярному выражению, извлечение изображений, таблицы, отчёт
+  `import/report.md`, экспорт TeX.
+- `add chapter`, `add part`, `list`, `status`, `check`, `plan --sync`.
+- Сборка HTML/PDF через WeasyPrint; TOC, callout, формулы, код, рисунки.
+- Опциональная сборка LaTeX (`build --tex`, `tex`, `tex --pdf`).
+- `preview` с локальным HTTP-сервером и `--watch`.
+- `doctor` для Python, WeasyPrint, шрифтов, Pandoc, python-docx, LibreOffice,
+  TeX, Git и прав записи.
+- Тесты, CI, документация и эталонная демо-книга.
+
+### Known limitations
+
+- Повторный импорт в существующий проект не поддерживается (только новый
+  проект или `--force`).
+- `.doc` требует LibreOffice; `.docx` работает без него.
+- Сложные объекты DOCX (text boxes, merged cells, OMML без Pandoc)
+  упрощаются и попадают в предупреждения отчёта.
+- Компиляция LaTeX и импорт `.doc` в CI — необязательные job.

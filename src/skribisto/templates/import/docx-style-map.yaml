@@ -1,0 +1,31 @@
+# Skribisto DOCX style map.
+# Override with: skribisto import file.docx --style-map my-map.yaml
+styles:
+  "Title": { role: title }
+  "Subtitle": { role: subtitle }
+  "Heading 1": { role: chapter, level: 1 }
+  "Heading 2": { role: section, level: 2 }
+  "Heading 3": { role: subsection, level: 3 }
+  "Heading 4": { role: subsection, level: 4 }
+  "Заголовок 1": { role: chapter, level: 1 }
+  "Заголовок 2": { role: section, level: 2 }
+  "Заголовок 3": { role: subsection, level: 3 }
+  "Заголовок 4": { role: subsection, level: 4 }
+  "Überschrift 1": { role: chapter, level: 1 }
+  "Überschrift 2": { role: section, level: 2 }
+  "Titre 1": { role: chapter, level: 1 }
+  "Titre 2": { role: section, level: 2 }
+  "Quote": { role: blockquote }
+  "Block Text": { role: blockquote }
+  "Цитата": { role: blockquote }
+  "Code": { role: code, lang: text }
+  "Source Code": { role: code, lang: text }
+  "Preformatted Text": { role: code, lang: text }
+  "Figure Caption": { role: figure_caption }
+  "Caption": { role: figure_caption }
+  "Название объекта": { role: figure_caption }
+  "Table Caption": { role: table_caption }
+  "Footnote Text": { role: footnote }
+  "Normal": { role: body }
+  "Body Text": { role: body }
+  "Основной текст": { role: body }

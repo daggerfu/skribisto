@@ -1,0 +1,53 @@
+# Skribisto book manifest.
+# Порядок частей и глав — единственный источник структуры книги.
+# Chapter order is the single source of truth for the book structure.
+
+skribisto: 1
+title: Демо-книга
+lang: ru
+output: book
+theme: theme/book.css
+build:
+  pipeline: weasyprint
+  out_dir: out
+  html: true
+  pdf: true
+  papersize: A4
+  toc_depth: 2
+  words_per_page: 450
+  math: true
+  formula_cache: true
+  latex_engine: auto
+  latex_converter: auto
+fonts:
+  main: Liberation Serif
+  sans: Liberation Sans
+  mono: Liberation Mono
+date: 13 декабря 2026
+edition: Черновик
+parts:
+  - name: Введение
+    chapters:
+      - file: chapters/00-preface.md
+        number: '0'
+        title: Как устроена эта книга
+        status: draft
+        role: intro
+        target_words: 500
+        skip_exercises: true
+  - name: I. Основы
+    chapters:
+      - file: chapters/01-decision-model.md
+        number: '1'
+        title: Решение как модель
+        status: draft
+        role: theory
+        target_words: 900
+  - name: II. Практика
+    chapters:
+      - file: chapters/02-practice.md
+        number: '2'
+        title: Практика
+        status: draft
+        role: practice
+        target_words: 600

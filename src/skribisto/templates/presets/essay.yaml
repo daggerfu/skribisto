@@ -1,0 +1,62 @@
+name: essay
+description:
+  ru: Эссе или academic essay
+  en: Essay
+parts:
+  - name:
+      ru: Введение
+      en: Introduction
+    chapters:
+      - title:
+          ru: Введение
+          en: Introduction
+        role: intro
+        target_words: 800
+        skip_exercises: true
+  - name:
+      ru: 1. Аргумент
+      en: 1. Argument
+    chapters:
+      - title:
+          ru: Основной аргумент
+          en: Main argument
+        role: chapter
+        target_words: 1800
+  - name:
+      ru: 2. Контраргумент
+      en: 2. Counterargument
+    chapters:
+      - title:
+          ru: Контраргумент
+          en: Counterargument
+        role: chapter
+        target_words: 1500
+  - name:
+      ru: 3. Синтез
+      en: 3. Synthesis
+    chapters:
+      - title:
+          ru: Синтез
+          en: Synthesis
+        role: chapter
+        target_words: 1500
+  - name:
+      ru: Заключение
+      en: Conclusion
+    chapters:
+      - title:
+          ru: Заключение
+          en: Conclusion
+        role: conclusion
+        target_words: 700
+        skip_exercises: true
+  - name:
+      ru: Источники
+      en: Sources
+    chapters:
+      - title:
+          ru: Источники
+          en: References
+        role: sources
+        target_words: 500
+        skip_exercises: true

@@ -1,0 +1,38 @@
+name: blank
+description:
+  ru: Пустой проект
+  en: Blank project
+parts:
+  - name:
+      ru: Введение
+      en: Introduction
+    chapters:
+      - title:
+          ru: Введение
+          en: Introduction
+        role: intro
+        target_words: 1000
+        skip_exercises: true
+  - name:
+      ru: Часть I
+      en: Part I
+    chapters:
+      - title:
+          ru: Глава 1
+          en: Chapter 1
+        role: chapter
+        target_words: 3000
+      - title:
+          ru: Глава 2
+          en: Chapter 2
+        role: chapter
+        target_words: 3000
+  - name:
+      ru: Часть II
+      en: Part II
+    chapters:
+      - title:
+          ru: Глава 3
+          en: Chapter 3
+        role: chapter
+        target_words: 3000

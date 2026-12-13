@@ -1,0 +1,23 @@
+# Reduced legacy manifest used by tests.
+title: "Kev: decision models"
+author: "Kev Author"
+lang: "ru"
+output: "kev"
+cover_image: "assets/cover.png"
+cover_kicker: "Практикум"
+cover_image_credit: "Фото: архив"
+
+parts:
+  - name: "Введение"
+    chapters:
+      - file: "src/00-preface.md"
+        number: 0
+        title: "Как читать книгу"
+        status: "draft"
+  - name: "I. Основы"
+    chapters:
+      - file: "src/01-model.md"
+        number: 1
+        title: "Модель решения"
+        status: "final"
+        target_words: 3000

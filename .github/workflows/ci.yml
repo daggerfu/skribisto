@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libffi-dev \
+            fonts-liberation pandoc
+
+      - name: Install system libraries (macOS)
+        if: runner.os == 'macOS'
+        run: brew install pango libffi pandoc
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+
+      - name: Install project
+        run: uv sync --all-extras
+
+      - name: Lint
+        run: uv run ruff check src tests
+
+      - name: Type-check
+        run: uv run mypy src
+
+      - name: Test
+        run: uv run pytest
+
+      - name: Demo project smoke test
+        run: |
+          uv run skribisto init demo --demo --no-git
+          uv run skribisto --project demo check
+          uv run skribisto --project demo build
+          uv run skribisto --project demo tex
+
+      - name: DOCX import smoke test
+        run: |
+          uv run python - <<'PY'
+          from docx import Document
+          document = Document()
+          document.add_heading("One", level=1)
+          document.add_paragraph("Hello from the CI manuscript.")
+          document.save("manuscript.docx")
+          PY
+          uv run skribisto import manuscript.docx --to imported --no-git
+          uv run skribisto --project imported check
+          uv run skribisto --project imported build
+
+  build:
+    name: Build sdist/wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - run: uv sync --all-extras
+      - run: uv run python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/*
+
+  latex:
+    name: Optional LaTeX compile
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            texlive-xetex texlive-lang-cyrillic texlive-latex-extra \
+            texlive-fonts-recommended fonts-liberation
+      - run: uv sync --all-extras
+      - run: |
+          uv run skribisto init demo --demo --no-git
+          uv run skribisto --project demo tex --pdf
+
+  doc:
+    name: Optional LibreOffice .doc import
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - name: Install LibreOffice and Pandoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-writer pandoc fonts-liberation
+      - run: uv sync --all-extras
+      - run: uv run pytest tests/test_import_doc.py

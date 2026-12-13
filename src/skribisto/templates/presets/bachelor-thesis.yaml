@@ -1,0 +1,72 @@
+name: bachelor-thesis
+description:
+  ru: Бакалаврская выпускная квалификационная работа
+  en: Bachelor thesis
+parts:
+  - name:
+      ru: Введение
+      en: Introduction
+    chapters:
+      - title:
+          ru: Введение
+          en: Introduction
+        role: intro
+        target_words: 1800
+        skip_exercises: true
+  - name:
+      ru: 1. Обзор
+      en: 1. Review
+    chapters:
+      - title:
+          ru: Обзор литературы
+          en: Literature review
+        role: theory
+        target_words: 4000
+  - name:
+      ru: 2. Метод
+      en: 2. Method
+    chapters:
+      - title:
+          ru: Методология
+          en: Methodology
+        role: method
+        target_words: 3500
+  - name:
+      ru: 3. Результаты
+      en: 3. Results
+    chapters:
+      - title:
+          ru: Результаты
+          en: Results
+        role: results
+        target_words: 3500
+  - name:
+      ru: Заключение
+      en: Conclusion
+    chapters:
+      - title:
+          ru: Заключение
+          en: Conclusion
+        role: conclusion
+        target_words: 1600
+        skip_exercises: true
+  - name:
+      ru: Источники
+      en: Sources
+    chapters:
+      - title:
+          ru: Список источников
+          en: References
+        role: sources
+        target_words: 1200
+        skip_exercises: true
+  - name:
+      ru: Приложения
+      en: Appendices
+    chapters:
+      - title:
+          ru: Приложение А
+          en: Appendix A
+        role: appendix
+        target_words: 1000
+        skip_exercises: true

@@ -1,0 +1,68 @@
+name: research
+description:
+  ru: Исследовательская монография
+  en: Research monograph
+parts:
+  - name:
+      ru: Введение
+      en: Introduction
+    chapters:
+      - title:
+          ru: Постановка проблемы
+          en: Problem statement
+        role: intro
+        target_words: 1800
+        skip_exercises: true
+  - name:
+      ru: I. Данные и метод
+      en: I. Data and method
+    chapters:
+      - title:
+          ru: Данные
+          en: Data
+        role: method
+        target_words: 3600
+      - title:
+          ru: Методология
+          en: Methodology
+        role: method
+        target_words: 4200
+  - name:
+      ru: II. Анализ
+      en: II. Analysis
+    chapters:
+      - title:
+          ru: Описательная статистика
+          en: Descriptive statistics
+        role: results
+        target_words: 3600
+      - title:
+          ru: Основные результаты
+          en: Main results
+        role: results
+        target_words: 4200
+      - title:
+          ru: Обсуждение
+          en: Discussion
+        role: discussion
+        target_words: 3000
+  - name:
+      ru: III. Выводы
+      en: III. Conclusions
+    chapters:
+      - title:
+          ru: Заключение
+          en: Conclusion
+        role: conclusion
+        target_words: 1800
+        skip_exercises: true
+  - name:
+      ru: Приложения
+      en: Appendices
+    chapters:
+      - title:
+          ru: Таблицы и код
+          en: Tables and code
+        role: appendix
+        target_words: 1200
+        skip_exercises: true

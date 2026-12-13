@@ -1,0 +1,57 @@
+name: nonfiction
+description:
+  ru: Нон-фикшн книга
+  en: Non-fiction book
+parts:
+  - name:
+      ru: Введение
+      en: Introduction
+    chapters:
+      - title:
+          ru: Обещание книги
+          en: The promise of the book
+        role: intro
+        target_words: 1500
+        skip_exercises: true
+  - name:
+      ru: I. Контекст
+      en: I. Context
+    chapters:
+      - title:
+          ru: Как мы сюда пришли
+          en: How we got here
+        role: chapter
+        target_words: 3200
+  - name:
+      ru: II. История
+      en: II. Story
+    chapters:
+      - title:
+          ru: Поворотный момент
+          en: The turning point
+        role: chapter
+        target_words: 3400
+      - title:
+          ru: Люди и решения
+          en: People and decisions
+        role: chapter
+        target_words: 3200
+  - name:
+      ru: III. Практика
+      en: III. Practice
+    chapters:
+      - title:
+          ru: Что делать дальше
+          en: What to do next
+        role: chapter
+        target_words: 3000
+  - name:
+      ru: Заключение
+      en: Conclusion
+    chapters:
+      - title:
+          ru: Итог
+          en: Takeaway
+        role: conclusion
+        target_words: 1400
+        skip_exercises: true

@@ -1,0 +1,62 @@
+name: report
+description:
+  ru: Отчёт по НИР или практике
+  en: Research or internship report
+parts:
+  - name:
+      ru: Введение
+      en: Introduction
+    chapters:
+      - title:
+          ru: Введение
+          en: Introduction
+        role: intro
+        target_words: 1200
+        skip_exercises: true
+  - name:
+      ru: 1. Постановка
+      en: 1. Statement
+    chapters:
+      - title:
+          ru: Постановка задачи
+          en: Problem statement
+        role: chapter
+        target_words: 2200
+  - name:
+      ru: 2. Ход работы
+      en: 2. Work
+    chapters:
+      - title:
+          ru: Ход работы
+          en: Work performed
+        role: method
+        target_words: 3000
+  - name:
+      ru: 3. Результаты
+      en: 3. Results
+    chapters:
+      - title:
+          ru: Результаты
+          en: Results
+        role: results
+        target_words: 2600
+  - name:
+      ru: Заключение
+      en: Conclusion
+    chapters:
+      - title:
+          ru: Заключение
+          en: Conclusion
+        role: conclusion
+        target_words: 1200
+        skip_exercises: true
+  - name:
+      ru: Приложения
+      en: Appendices
+    chapters:
+      - title:
+          ru: Приложение А
+          en: Appendix A
+        role: appendix
+        target_words: 1000
+        skip_exercises: true

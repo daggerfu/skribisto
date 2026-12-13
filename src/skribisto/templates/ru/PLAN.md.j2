@@ -1,0 +1,93 @@
+# План книги «{{ title }}»
+
+Статус: **{{ edition or "черновик" }}**
+Дата: {{ date }}
+Автор: {{ author or "—" }}
+Язык: {{ lang }}
+{% if preset %}Пресет: `{{ preset }}`
+{% endif %}
+## 1. Результат
+
+Книга «{{ title }}» собрана в HTML и PDF, структура глав зафиксирована
+в `book.yaml`, а текст глав соответствует контракту `AUTHORING.md`.
+
+## 2. Решения по книге
+
+- Аудитория: {{ audience or "определить до написания первой главы" }}.
+- Тон и голос: {{ voice or "ясный, конкретный, без лишнего пафоса" }}.
+- Формат: {{ format_hint or "книга глав, каждая глава — самостоятельный текст" }}.
+- Источники: {{ sources_hint or "указывать в тексте и в разделе «Источники»" }}.
+
+## 3. Структура
+
+<!-- skribisto:structure:start -->
+| Часть | Глава | Стр. | Статус | Что внутри |
+|---|---|---|---|---|
+{% for chapter in chapters -%}
+| {{ chapter.part }} | {{ chapter.number }}. {{ chapter.title }} | ~{{ chapter.pages }} | {{ chapter.status }} | {{ chapter.description or "—" }} |
+{% endfor -%}
+<!-- skribisto:structure:end -->
+
+## 4. Брифы глав
+
+{% for chapter in chapters -%}
+### {{ chapter.number }}. {{ chapter.title }}
+
+- Файл: `{{ chapter.file }}`
+- Роль: {{ chapter.role or "chapter" }}
+- Цель: {{ chapter.target_words or "—" }} слов.
+- Что внутри: {{ chapter.description or "сформулировать тезис, пример и вывод." }}
+
+{% endfor -%}
+## 5. Источники и факты
+
+- Все числа и цитаты должны иметь источник.
+- Ссылки на главы — по номеру и названию, не относительными путями.
+- Спорные утверждения помечать как гипотезу.
+
+## 6. Визуальный материал
+
+- Обложка: `assets/cover.png` (если есть).
+- Рисунки: `figures/`, подписи «Рис. N.M. …».
+- Таблицы: pipe tables, без объединённых ячеек.
+- Формулы: `$...$`, `$$...$$` или `:::formula ... :::`.
+
+## 7. Сборка и релиз
+
+```bash
+skribisto check
+skribisto build --no-tex
+skribisto tex --pdf          # если установлен TeX
+```
+
+Артефакты лежат в `out/`: `book.html`, `book.pdf`, `out/latex/`.
+
+## 8. Чек-лист
+
+- [ ] У каждой главы ровно один H1.
+- [ ] H1 совпадает с `title` в `book.yaml`.
+- [ ] Нет TODO и заглушек.
+- [ ] Все include/snippet и рисунки существуют.
+- [ ] Объём глав близок к `target_words`.
+- [ ] `skribisto check --strict` проходит.
+- [ ] PDF собирается, оглавление и нумерация страниц корректны.
+{% if not import_meta %}
+## 9. Риски и открытые вопросы
+
+- [ ] Уточнить аудиторию и обещание книги.
+- [ ] Проверить факты и источники.
+- [ ] Согласовать структуру частей.
+{% endif %}
+
+{% if import_meta -%}
+## 10. Источник и импорт
+
+- Исходник: `{{ import_meta.source }}`
+- SHA-256: `{{ import_meta.source_sha256 }}`
+- Движок: `{{ import_meta.engine }}`
+- Разбиение: `{{ import_meta.split }}`
+- Отчёт: `import/report.md`
+
+Импорт не делает Word или TeX источником истины. Правки вносятся
+в Markdown-главы; TeX в `out/latex/` — производный артефакт.
+{% endif %}

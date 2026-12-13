@@ -1,0 +1,62 @@
+name: coursework
+description:
+  ru: Курсовая работа
+  en: Coursework
+parts:
+  - name:
+      ru: Введение
+      en: Introduction
+    chapters:
+      - title:
+          ru: Введение
+          en: Introduction
+        role: intro
+        target_words: 1500
+        skip_exercises: true
+  - name:
+      ru: 1. Теория
+      en: 1. Theory
+    chapters:
+      - title:
+          ru: Теоретическая часть
+          en: Theory
+        role: theory
+        target_words: 3000
+  - name:
+      ru: 2. Метод
+      en: 2. Method
+    chapters:
+      - title:
+          ru: Методика
+          en: Method
+        role: method
+        target_words: 2500
+  - name:
+      ru: 3. Результаты
+      en: 3. Results
+    chapters:
+      - title:
+          ru: Результаты
+          en: Results
+        role: results
+        target_words: 2500
+  - name:
+      ru: Заключение
+      en: Conclusion
+    chapters:
+      - title:
+          ru: Заключение
+          en: Conclusion
+        role: conclusion
+        target_words: 1200
+        skip_exercises: true
+  - name:
+      ru: Источники
+      en: Sources
+    chapters:
+      - title:
+          ru: Список источников
+          en: References
+        role: sources
+        target_words: 900
+        skip_exercises: true

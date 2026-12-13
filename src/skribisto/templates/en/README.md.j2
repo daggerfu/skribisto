@@ -1,0 +1,38 @@
+# {{ title }}
+
+{{ subtitle or "A book built from Markdown chapters." }}
+
+Author: {{ author or "—" }} · Language: {{ lang }}
+
+## Quick start
+
+```bash
+skribisto check
+skribisto list
+skribisto build --open
+```
+
+With TeX installed:
+
+```bash
+skribisto tex --pdf
+```
+
+## Layout
+
+- `book.yaml` — book structure and build settings.
+- `{{ chapters_dir }}/` — Markdown chapters.
+- `figures/` — figures, `assets/` — cover and logos.
+- `theme/book.css` — PDF/HTML styling.
+- `out/` — build artifacts, not committed.
+{% if import_meta %}
+- `import/` — the DOC/DOCX source and the conversion report.
+{% endif %}
+## Useful commands
+
+```bash
+skribisto add chapter "Title" --part 1 --target-words 3000
+skribisto plan --sync
+skribisto status
+skribisto doctor
+```

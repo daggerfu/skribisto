@@ -1,0 +1,75 @@
+name: textbook
+description:
+  ru: Учебник с теорией, практикой и приложениями
+  en: Textbook with theory, practice, and appendices
+parts:
+  - name:
+      ru: Введение
+      en: Introduction
+    chapters:
+      - title:
+          ru: Как работать с книгой
+          en: How to use this book
+        role: intro
+        target_words: 1200
+        skip_exercises: true
+      - title:
+          ru: Цели и результаты
+          en: Goals and outcomes
+        role: intro
+        target_words: 1000
+        skip_exercises: true
+  - name:
+      ru: I. Основы
+      en: I. Foundations
+    chapters:
+      - title:
+          ru: Ключевые понятия
+          en: Key concepts
+        role: theory
+        target_words: 3200
+      - title:
+          ru: Базовые модели
+          en: Base models
+        role: theory
+        target_words: 3400
+  - name:
+      ru: II. Практика
+      en: II. Practice
+    chapters:
+      - title:
+          ru: Разбор задачи
+          en: Working through a task
+        role: method
+        target_words: 3000
+      - title:
+          ru: Типичные ошибки
+          en: Common mistakes
+        role: practice
+        target_words: 2600
+  - name:
+      ru: III. Справочник
+      en: III. Reference
+    chapters:
+      - title:
+          ru: Словарь терминов
+          en: Glossary
+        role: reference
+        target_words: 2200
+        skip_exercises: true
+      - title:
+          ru: Чек-листы
+          en: Checklists
+        role: reference
+        target_words: 1800
+        skip_exercises: true
+  - name:
+      ru: Приложения
+      en: Appendices
+    chapters:
+      - title:
+          ru: Дополнительные материалы
+          en: Additional materials
+        role: appendix
+        target_words: 1500
+        skip_exercises: true

@@ -1,0 +1,94 @@
+# Book plan: {{ title }}
+
+Status: **{{ edition or "draft" }}**
+Date: {{ date }}
+Author: {{ author or "—" }}
+Language: {{ lang }}
+{% if preset %}Preset: `{{ preset }}`
+{% endif %}
+## 1. Outcome
+
+The book "{{ title }}" builds to HTML and PDF, the chapter structure is
+recorded in `book.yaml`, and every chapter follows the `AUTHORING.md`
+contract.
+
+## 2. Book decisions
+
+- Audience: {{ audience or "define before writing the first chapter" }}.
+- Voice: {{ voice or "clear, concrete, no filler" }}.
+- Format: {{ format_hint or "a book of chapters; every chapter stands alone" }}.
+- Sources: {{ sources_hint or "cite in the text and in the Sources chapter" }}.
+
+## 3. Structure
+
+<!-- skribisto:structure:start -->
+| Part | Chapter | Pages | Status | What is inside |
+|---|---|---|---|---|
+{% for chapter in chapters -%}
+| {{ chapter.part }} | {{ chapter.number }}. {{ chapter.title }} | ~{{ chapter.pages }} | {{ chapter.status }} | {{ chapter.description or "—" }} |
+{% endfor -%}
+<!-- skribisto:structure:end -->
+
+## 4. Chapter briefs
+
+{% for chapter in chapters -%}
+### {{ chapter.number }}. {{ chapter.title }}
+
+- File: `{{ chapter.file }}`
+- Role: {{ chapter.role or "chapter" }}
+- Target: {{ chapter.target_words or "—" }} words.
+- Inside: {{ chapter.description or "state the claim, give an example, close with a takeaway." }}
+
+{% endfor -%}
+## 5. Sources and facts
+
+- Every number and quotation needs a source.
+- Refer to chapters by number and title, not by relative links.
+- Mark uncertain claims as hypotheses.
+
+## 6. Visual material
+
+- Cover: `assets/cover.png` (if present).
+- Figures: `figures/`, captions "Fig. N.M. …".
+- Tables: pipe tables, no merged cells.
+- Formulas: `$...$`, `$$...$$`, or `:::formula ... :::`.
+
+## 7. Build and release
+
+```bash
+skribisto check
+skribisto build --no-tex
+skribisto tex --pdf          # when TeX is installed
+```
+
+Artifacts live in `out/`: `book.html`, `book.pdf`, `out/latex/`.
+
+## 8. Checklist
+
+- [ ] Every chapter has exactly one H1.
+- [ ] H1 matches the `title` in `book.yaml`.
+- [ ] No TODO or placeholder text.
+- [ ] Every include/snippet and figure exists.
+- [ ] Chapter length is close to `target_words`.
+- [ ] `skribisto check --strict` passes.
+- [ ] PDF builds, the TOC and page numbers are correct.
+{% if not import_meta %}
+## 9. Risks and open questions
+
+- [ ] Confirm the audience and the promise of the book.
+- [ ] Verify facts and sources.
+- [ ] Agree on the part structure.
+{% endif %}
+
+{% if import_meta -%}
+## 10. Source and import
+
+- Source: `{{ import_meta.source }}`
+- SHA-256: `{{ import_meta.source_sha256 }}`
+- Engine: `{{ import_meta.engine }}`
+- Split: `{{ import_meta.split }}`
+- Report: `import/report.md`
+
+Import never makes Word or TeX the source of truth. Edit the Markdown
+chapters; TeX under `out/latex/` is a derived artifact.
+{% endif %}

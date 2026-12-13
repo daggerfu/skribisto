@@ -1,0 +1,45 @@
+# Отчёт об импорте / Import report
+
+- Исходник / Source: `{{ source }}`
+- SHA-256: `{{ source_sha256 }}`
+- Движок / Engine: `{{ engine }}`
+- Разбиение / Split: `{{ split }}`
+- Формат / Format: `{{ format }}`
+- Дата / Date: {{ imported_at }}
+
+## Главы / Chapters
+
+| # | Файл / File | Заголовок / Title | Слов / Words | Часть / Part |
+|---|---|---|---|---|
+{% for chapter in chapters -%}
+| {{ loop.index }} | `{{ chapter.file }}` | {{ chapter.title }} | {{ chapter.words }} | {{ chapter.part }} |
+{% endfor %}
+## Изображения / Images
+
+{% if images -%}
+{% for image in images -%}
+- `{{ image }}`
+{% endfor -%}
+{% else -%}
+Изображений не найдено. / No images found.
+{% endif %}
+
+## Предупреждения / Warnings
+
+{% if warnings -%}
+{% for warning in warnings -%}
+- {{ warning }}
+{% endfor -%}
+{% else -%}
+Нет. / None.
+{% endif %}
+
+## Повторный импорт / Re-run
+
+```bash
+skribisto import {{ source_original }} --to {{ project_name }} \
+  --split {{ split }} --format {{ format }}
+```
+
+Markdown остаётся каноном. TeX-файлы в `out/latex/` — производный экспорт;
+их правки не попадут в книгу без обратного импорта (в 0.1 не поддержан).

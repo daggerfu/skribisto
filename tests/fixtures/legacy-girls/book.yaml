@@ -1,0 +1,10 @@
+# Reduced legacy manifest used by tests.
+title: "Girls analys"
+lang: "ru"
+output: "book"
+parts:
+  - name: "Книга"
+    chapters:
+      - file: "src/01-intro.md"
+        number: 1
+        title: "Введение"

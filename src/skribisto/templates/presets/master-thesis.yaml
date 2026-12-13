@@ -1,0 +1,81 @@
+name: master-thesis
+description:
+  ru: Магистерская диссертация
+  en: Master's thesis
+parts:
+  - name:
+      ru: Введение
+      en: Introduction
+    chapters:
+      - title:
+          ru: Введение
+          en: Introduction
+        role: intro
+        target_words: 2000
+        skip_exercises: true
+  - name:
+      ru: 1. Теоретическая часть
+      en: 1. Theory
+    chapters:
+      - title:
+          ru: Теоретическая часть
+          en: Theoretical background
+        role: theory
+        target_words: 4500
+  - name:
+      ru: 2. Методология
+      en: 2. Methodology
+    chapters:
+      - title:
+          ru: Методология
+          en: Methodology
+        role: method
+        target_words: 4000
+  - name:
+      ru: 3. Результаты
+      en: 3. Results
+    chapters:
+      - title:
+          ru: Результаты
+          en: Results
+        role: results
+        target_words: 4000
+  - name:
+      ru: 4. Обсуждение
+      en: 4. Discussion
+    chapters:
+      - title:
+          ru: Обсуждение
+          en: Discussion
+        role: discussion
+        target_words: 3000
+  - name:
+      ru: Заключение
+      en: Conclusion
+    chapters:
+      - title:
+          ru: Заключение
+          en: Conclusion
+        role: conclusion
+        target_words: 1800
+        skip_exercises: true
+  - name:
+      ru: Источники
+      en: Sources
+    chapters:
+      - title:
+          ru: Список источников
+          en: References
+        role: sources
+        target_words: 1400
+        skip_exercises: true
+  - name:
+      ru: Приложения
+      en: Appendices
+    chapters:
+      - title:
+          ru: Приложение А
+          en: Appendix A
+        role: appendix
+        target_words: 1200
+        skip_exercises: true

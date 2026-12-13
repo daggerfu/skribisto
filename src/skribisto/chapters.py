@@ -14,6 +14,9 @@ HEADING_RE = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$", re.MULTILINE)
 INCLUDE_RE = re.compile(r"<!--\s*include:\s*([^\s>]+)([^>]*)-->")
 SNIPPET_RE = re.compile(r"<!--\s*snippet:\s*([^\s>]+)([^>]*)-->")
 IMG_RE = re.compile(r"<img\b[^>]*?\bsrc\s*=\s*[\"']([^\"']+)[\"']", re.IGNORECASE)
+MD_IMG_RE = re.compile(
+    r"!\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)"
+)
 TAG_RE = re.compile(r"</?([A-Za-z][A-Za-z0-9-]*)\b[^>]*>")
 TODO_RE = re.compile(r"\b(TODO|TBD|FIXME)\b|заполнить позже", re.IGNORECASE)
 EXERCISE_RE = re.compile(
@@ -119,7 +122,10 @@ def parse_chapter(root: Path, chapter: Chapter) -> ChapterInfo:
         h2=h2,
         words=count_words(text),
         includes=includes,
-        images=[match.group(1) for match in IMG_RE.finditer(text)],
+        images=[
+            *[match.group(1) for match in IMG_RE.finditer(scan)],
+            *[match.group(1) for match in MD_IMG_RE.finditer(scan)],
+        ],
         has_exercises=bool(EXERCISE_RE.search(scan)),
         todos=len(TODO_RE.findall(scan)),
         crlf=crlf,
