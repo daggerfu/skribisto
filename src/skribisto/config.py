@@ -53,6 +53,19 @@ class Fonts(BaseModel):
     mono: str = "Liberation Mono"
 
 
+class ImportMeta(BaseModel):
+    """Traceability block written by ``skribisto import``."""
+
+    model_config = ConfigDict(extra="allow")
+
+    source: str
+    source_sha256: str | None = None
+    engine: str = "auto"
+    imported_at: str | None = None
+    split: str = "auto"
+    format: str = "markdown"
+
+
 class Chapter(BaseModel):
     model_config = ConfigDict(extra="allow")
 

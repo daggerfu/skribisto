@@ -1,7 +1,7 @@
 # Skribisto — детальный план проекта
 
 Статус: **план, реализация не начата**
-Версия плана: 0.1
+Версия плана: 0.2
 Дата: 2026-12-13
 Репозиторий: `/content/skribisto`
 Целевая версия инструмента: `0.1.0`
@@ -21,6 +21,10 @@ Markdown-глав. Он воспроизводит и обобщает два с
 Skribisto должен одной командой создавать новый книжный проект, генерировать
 `book.yaml`, `PLAN.md`, `AUTHORING.md`, скелеты глав и тему, а затем собирать
 книгу напрямую в PDF или через промежуточный LaTeX.
+
+Отдельно Skribisto умеет импортировать готовую рукопись `.doc`/`.docx`:
+разбивать её на главы по заголовкам или разрывам страниц и превращать
+в набор Markdown-файлов; при необходимости — с экспортом глав в `.tex`.
 
 Ключевой принцип: **Markdown — источник истины, `out/` — только артефакты.**
 Сборщик никогда не изменяет главы и не переписывает авторские файлы.
@@ -100,6 +104,8 @@ Skribisto должен одной командой создавать новый
 
 - единая CLI вместо двух самописных `build.py`;
 - генерация `PLAN.md` и `AUTHORING.md` из шаблонов (ru/en);
+- импорт готовых `.doc`/`.docx` с разбиением на главы и экспортом
+  в Markdown/TeX;
 - `add chapter` с round-trip обновлением YAML без потери комментариев;
 - `check` как отдельная проверка контракта;
 - `status` с прогрессом по словам и целям;
@@ -127,12 +133,21 @@ Skribisto должен одной командой создавать новый
 8. Работать на macOS и Linux из коробки после установки системных
    зависимостей.
 9. Иметь тесты, документацию, demo-книгу и воспроизводимую сборку.
+10. Создавать книжный проект из готового `.doc`/`.docx`: разбивать рукопись
+    на части и главы, извлекать изображения и таблицы, конвертировать
+    в Markdown и опционально экспортировать главы в TeX.
 
 ### 3.2. Не-цели версии 0.1
 
 - Генерация текста книги нейросетью.
 - GUI или веб-редактор.
-- DOCX/EPUB/MOBI — не входят в 0.1 и не планируются без отдельного запроса.
+- EPUB/MOBI — не входят в 0.1 и не планируются без отдельного запроса.
+- Импорт PDF, ODT, FB2, OCR и сканов — вне 0.1.
+- Импорт `.doc`/`.docx` входит в 0.1, но не обещает побайтового сохранения
+  вёрстки: текстовые поля, SmartArt, треки изменений, колонтитулы и сложные
+  многоколоночные блоки переносятся частично или с предупреждениями.
+- TeX-only проект без Markdown-канона — вне 0.1; TeX всегда производный
+  от Markdown.
 - Автоматическая проверка фактов.
 - Публикация в магазины и на хостинг.
 - Встроенный дистрибутив TeX.
@@ -174,7 +189,39 @@ skribisto build --tex
 Ожидание: `src/`, `figures/`, `data/` не переименованы; добавлены только
 недостающие файлы; оригинальный репозиторий не изменён.
 
-### 4.3. Редактор
+### 4.3. Автор готовой рукописи в DOC/DOCX
+
+```bash
+skribisto import manuscript.docx \
+  --to books/my-book \
+  --title "Название" \
+  --author "Автор" \
+  --lang ru \
+  --preset textbook \
+  --split heading \
+  --chapter-level 1 \
+  --format tex
+
+cd books/my-book
+skribisto check
+skribisto build --open
+```
+
+Ожидание: проект создан; рукопись разбита на `chapters/*.md` по заголовкам
+уровня 1; изображения лежат в `figures/imported/`; `book.yaml`, `PLAN.md`,
+`AUTHORING.md` сгенерированы; TeX-версия — в `out/latex/`; исходный `.docx`
+не изменён; отчёт о конвертации — в `import/report.md`.
+
+Для старого `.doc`:
+
+```bash
+skribisto import manuscript.doc --to books/my-book --engine auto
+```
+
+Если LibreOffice не найден, команда завершается ошибкой с подсказкой
+`skribisto doctor --import`.
+
+### 4.4. Редактор
 
 ```bash
 skribisto list
@@ -187,7 +234,7 @@ skribisto build --only 28-calibration-eval
 Ожидание: видно прогресс, новые главы появляются в YAML и в файловой системе,
 можно собрать одну главу для проверки.
 
-### 4.4. CI
+### 4.5. CI
 
 ```bash
 skribisto init demo --demo --no-git
@@ -211,6 +258,9 @@ skribisto tex
 5. **Опциональность TeX.** Базовый путь работает без TeX; LaTeX — явный выбор.
 6. **Проверяемость.** Каждая команда имеет `--json` для автоматизации.
 7. **Расширяемость.** Шаблоны, темы и конвертеры можно заменить, не меняя CLI.
+8. **Импорт с отчётом.** DOC/DOCX-конвертация не выдаёт себя за безошибочную:
+   неподдержанные объекты фиксируются в `import/report.md` и `--json`,
+   Markdown остаётся каноном, TeX — производным артефактом.
 
 ---
 
@@ -219,6 +269,13 @@ skribisto tex
 ### 6.1. Поток данных
 
 ```text
+DOC/DOCX
+   │
+   └── doc_import.py ──► chapters/*.md + figures/imported/*
+            │                │
+            │                └── scaffold.py ──► book.yaml, PLAN.md, AUTHORING.md
+            └── latex_builder.py ──► out/latex/*.tex   (при --format tex)
+
 book.yaml
    │
    ├── config.py ──► Book (валидированная модель)
@@ -242,6 +299,10 @@ book.yaml
 | `config.py` | загрузка/валидация `book.yaml`, модели Pydantic |
 | `project.py` | поиск корня проекта, пути, статус, файловая система |
 | `scaffold.py` | `init`, `adopt`, генерация файлов из шаблонов |
+| `doc_import.py` | оркестрация импорта DOC/DOCX: разбиение, изображения, отчёт |
+| `importers/docx.py` | чтение DOCX через Pandoc или python-docx |
+| `importers/doc.py` | конвертация `.doc` в `.docx` через LibreOffice |
+| `importers/split.py` | правила разбиения на части и главы, style map |
 | `chapters.py` | парсинг Markdown, слова, H1/H2, include, figure |
 | `numbering.py` | номера глав, slug, имена файлов, вставка в YAML |
 | `markdown.py` | preprocessing, includes, snippets, формулы, рисунки |
@@ -251,7 +312,7 @@ book.yaml
 | `tex_engine.py` | поиск и запуск XeLaTeX/LuaLaTeX/Tectonic |
 | `check.py` | правила валидации |
 | `doctor.py` | проверка окружения и подсказки |
-| `templates/` | Jinja2-шаблоны ru/en, CSS, preamble |
+| `templates/` | Jinja2-шаблоны ru/en, CSS, preamble, style map импорта |
 | `i18n.py` | строки CLI и шаблонов |
 
 ### 6.3. Зависимости между модулями
@@ -262,6 +323,8 @@ book.yaml
 - `html_builder.py` и `latex_builder.py` используют общий `markdown.py`.
 - `doctor.py` не импортирует тяжёлые модули без необходимости.
 - `adopt` использует `config.py` + `scaffold.py`, не меняя исходники.
+- `doc_import.py` использует `config.py`, `scaffold.py` и `numbering.py`,
+  но не `html_builder.py`; для `--format tex` вызывает `latex_builder.py`.
 
 ---
 
@@ -282,6 +345,7 @@ skribisto/
 │   ├── ARCHITECTURE.md
 │   ├── BOOK_FORMAT.md
 │   ├── CLI.md
+│   ├── IMPORT.md
 │   ├── MIGRATION.md
 │   └── TROUBLESHOOTING.md
 ├── src/skribisto/
@@ -291,6 +355,12 @@ skribisto/
 │   ├── config.py
 │   ├── project.py
 │   ├── scaffold.py
+│   ├── doc_import.py
+│   ├── importers/
+│   │   ├── __init__.py
+│   │   ├── docx.py
+│   │   ├── doc.py
+│   │   └── split.py
 │   ├── chapters.py
 │   ├── numbering.py
 │   ├── markdown.py
@@ -313,6 +383,9 @@ skribisto/
 │   │   ├── book.yaml.j2
 │   │   ├── book.css.j2
 │   │   ├── preamble.tex.j2
+│   │   ├── import/
+│   │   │   ├── docx-style-map.yaml
+│   │   │   └── report.md.j2
 │   │   └── gitignore.j2
 │   └── resources/
 │       └── demo/
@@ -320,9 +393,15 @@ skribisto/
 │   ├── fixtures/
 │   │   ├── legacy-kev/book.yaml
 │   │   ├── legacy-girls/book.yaml
-│   │   └── demo-book/              ← эталон, коммитится
+│   │   ├── demo-book/              ← эталон, коммитится
+│   │   └── docx/                   ← маленькие .docx, генерируются в conftest.py
+│   │       ├── simple.docx
+│   │       ├── headings-and-images.docx
+│   │       └── tables-footnotes.docx
 │   ├── test_config.py
 │   ├── test_scaffold.py
+│   ├── test_import_docx.py
+│   ├── test_import_split.py
 │   ├── test_chapters.py
 │   ├── test_numbering.py
 │   ├── test_markdown.py
@@ -424,7 +503,82 @@ skribisto adopt SOURCE
 - `--dry-run` показывает список действий без записи;
 - после `adopt` рекомендуется `skribisto check` и `skribisto build`.
 
-### 8.4. `add`
+### 8.4. `import`
+
+```text
+skribisto import SOURCE
+  --to DIRECTORY
+  --here
+  --title TEXT
+  --subtitle TEXT
+  --author TEXT
+  --lang ru|en
+  --preset textbook|research|nonfiction|blank|...
+  --date TEXT
+  --parts N
+  --chapters-per-part N
+  --git / --no-git
+  --format markdown|tex           (default: markdown)
+  --with-tex                      (алиас для --format tex)
+  --split auto|heading|page-break|none
+  --chapter-level N               (default: 1)
+  --part-level N                  (default: 0; 0 — без частей)
+  --split-regex PATTERN
+  --min-words N                   (default: 50)
+  --images DIR                    (default: figures/imported)
+  --keep-source / --no-keep-source (default: keep)
+  --style-map FILE
+  --engine auto|pandoc|python-docx|libreoffice
+  --dry-run
+  --force
+  --json
+```
+
+`SOURCE` — файл `.docx` или `.doc`. Команда — это `init` + конвертация:
+создаёт новый проект (или использует `--here`), раскладывает рукопись
+на главы, генерирует `book.yaml`, `PLAN.md`, `AUTHORING.md`, тему и README.
+
+Поведение:
+
+- `--split auto` — сначала ищет заголовки уровня `--chapter-level`,
+  затем разрывы страниц, затем создаёт одну главу;
+- `--split heading` — только стили заголовков; документ без заголовков —
+  ошибка с подсказкой использовать `--split-regex`;
+- `--split page-break` — каждый разрыв страницы начинает новую главу;
+- `--split none` — одна глава на весь документ;
+- `--split-regex PATTERN` — совпадение в абзаце начинает новую главу;
+  группа 1 (если есть) становится заголовком;
+- `--chapter-level` — уровень заголовка, который становится главой
+  (полезно, если рукопись начинает главы со `Heading 2`);
+- `--part-level` — уровень заголовка, который становится частью; `0` — без частей,
+  все главы попадают в одну часть `Книга`/`Book` или в части пресета;
+- `--min-words` — главы короче порога получают warning или сливаются
+  с соседней по `--split auto`;
+- `--style-map` — YAML с сопоставлением имён Word-стилей и ролей
+  (`chapter`, `section`, `quote`, `code`, `figure_caption`, `table_caption`);
+- изображения извлекаются в `--images`, ссылки в Markdown переписываются;
+- сноски конвертируются в Markdown footnotes, если движок их поддерживает;
+- исходник по умолчанию копируется в `import/<basename>` и не изменяется;
+  `--no-keep-source` не копирует его, но сохраняет путь и sha256 в `book.yaml`;
+- `--format tex` дополнительно вызывает LaTeX-экспорт в `out/latex/`;
+  каноническим источником остаётся Markdown, а для экспорта нужен Pandoc
+  (`[import]`/`[latex]` extra или системный);
+- `--dry-run` печатает план глав, имена файлов и предупреждения без записи;
+- `--json` возвращает отчёт: `chapters`, `images`, `warnings`, `engine`,
+  `source_sha256`, `tex_out`;
+- `.doc` конвертируется через LibreOffice (`soffice`) во временный `.docx`,
+  затем обрабатывается тем же путём; без LibreOffice — понятная ошибка
+  и `skribisto doctor --import`;
+- `--engine auto`: для `.docx` — `pandoc` (лучшее качество), затем
+  `python-docx`; для `.doc` — только `libreoffice`;
+- `--engine pandoc|python-docx` применимы только к `.docx`; для `.doc`
+  они дают ошибку с подсказкой `--engine libreoffice`;
+- существующий непустой каталог — только с `--force`; исходный DOC/DOCX
+  не перезаписывается никогда;
+- exit codes: `0` — успех, `1` — ошибка импорта/книги, `2` — ошибка
+  использования.
+
+### 8.5. `add`
 
 ```text
 skribisto add chapter TITLE
@@ -449,7 +603,7 @@ skribisto add part NAME
 - создаётся глава с H1, нумерованными H2, `## Упражнения`;
 - `--dry-run` печатает unified diff.
 
-### 8.5. `list`
+### 8.6. `list`
 
 ```text
 skribisto list [--json] [--words] [--missing]
@@ -463,7 +617,7 @@ PART             NUM  TITLE                         WORDS  STATUS   FILE
 I. Основы        1    Что такое decision model      3 210  final    chapters/01-....md
 ```
 
-### 8.6. `status`
+### 8.7. `status`
 
 ```text
 skribisto status [--json]
@@ -478,7 +632,7 @@ skribisto status [--json]
 - устаревшие артефакты (`out/book.pdf` старше глав);
 - последнюю сборку.
 
-### 8.7. `check`
+### 8.8. `check`
 
 ```text
 skribisto check [--strict] [--json]
@@ -486,7 +640,7 @@ skribisto check [--strict] [--json]
 
 `--strict` делает предупреждения ошибками. Полный список правил — раздел 11.
 
-### 8.8. `build`
+### 8.9. `build`
 
 ```text
 skribisto build
@@ -514,7 +668,7 @@ skribisto build
 Важно: при `--tex` PDF делает TeX, а не WeasyPrint. Это явный выбор
 пользователя, а не скрытая магия.
 
-### 8.9. `tex`
+### 8.10. `tex`
 
 ```text
 skribisto tex
@@ -535,7 +689,7 @@ skribisto tex
 - если движка нет, `--pdf` завершается ошибкой с подсказкой `doctor`;
 - если конвертера нет, ошибка с командой установки.
 
-### 8.10. `preview`
+### 8.11. `preview`
 
 ```text
 skribisto preview
@@ -549,10 +703,10 @@ skribisto preview
 Auto-reload не входит в 0.1 (согласовано): `--watch` пересобирает файлы,
 страницу пользователь обновляет сам.
 
-### 8.11. `doctor`
+### 8.12. `doctor`
 
 ```text
-skribisto doctor [--json] [--latex]
+skribisto doctor [--json] [--latex] [--import]
 ```
 
 Проверяет:
@@ -561,10 +715,15 @@ skribisto doctor [--json] [--latex]
 - импорт WeasyPrint и системные библиотеки Pango/Cairo;
 - доступные шрифты (serif/sans/mono);
 - Pandoc/pypandoc;
+- `python-docx`;
+- LibreOffice `soffice` для `.doc`;
 - XeLaTeX/LuaLaTeX/Tectonic;
 - LaTeX-пакеты через `kpsewhich`;
 - Git;
 - права на запись в `out/`.
+
+`--latex` ограничивает проверку TeX-стеком, `--import` — импортом
+DOC/DOCX; без флагов проверяется всё.
 
 Печатает готовность пайплайнов:
 
@@ -572,12 +731,15 @@ skribisto doctor [--json] [--latex]
 WeasyPrint PDF   OK
 LaTeX PDF        MISSING (xelatex not found)
 Pandoc           OK (pypandoc 3.9)
+DOCX import      OK (pandoc 3.9)
+DOCX fallback    OK (python-docx 1.1)
+DOC import       MISSING (libreoffice not found)
 Fonts            OK (Liberation Serif/Sans/Mono)
 ```
 
 И подсказки по ОС.
 
-### 8.12. `plan`
+### 8.13. `plan`
 
 ```text
 skribisto plan [--sync] [--lang ru|en] [--json]
@@ -610,6 +772,7 @@ my-book/
 ├── figures/               # рисунки
 ├── data/                  # сгенерированные таблицы/сниппеты
 ├── code/                  # включаемый код
+├── import/                # исходники DOC/DOCX и отчёт импорта
 ├── theme/
 │   └── book.css
 └── out/                   # артефакты, в git не коммитится
@@ -634,6 +797,14 @@ lang: "ru"
 
 output: "book"
 theme: "theme/book.css"
+
+import:                     # необязательно; только для проектов из DOC/DOCX
+  source: "import/manuscript.docx"
+  source_sha256: "..."
+  engine: "pandoc"
+  imported_at: "2026-12-13T12:00:00Z"
+  split: "heading:1"
+  format: "markdown"
 
 cover:
   image: "assets/cover.png"
@@ -699,6 +870,8 @@ parts:
 - отсутствие `build`, `theme`, `fonts` допустимо;
 - неизвестные ключи сохраняются при round-trip и не ломают чтение;
 - `parts[].chapters[].file` может указывать в `src/`;
+- блок `import` необязателен и не влияет на сборку; при его наличии
+  `check` сверяет `source_sha256`;
 - YAML читается безопасно, дубликаты ключей запрещены.
 
 ### 9.3. Контракт главы
@@ -812,6 +985,94 @@ Note: штраф растёт, когда правильному ответу д
 - если mathtext не смог — fallback на `<code>` с исходным LaTeX;
 - LaTeX: нативный `\(...\)` / `\[...\]`, formula-карточка в tcolorbox.
 
+### 9.8. Импорт DOC/DOCX
+
+Импорт — способ начать проект из готовой рукописи. Он не заменяет `adopt`
+(тот подключает уже существующий книжный проект) и не делает Word или TeX
+новым источником истины.
+
+Дерево после импорта:
+
+```text
+my-book/
+├── book.yaml
+├── PLAN.md
+├── AUTHORING.md
+├── README.md
+├── chapters/
+│   ├── 01-....md
+│   └── 02-....md
+├── figures/
+│   └── imported/
+│       ├── 01/
+│       └── 02/
+├── import/
+│   ├── manuscript.docx      # копия исходника
+│   ├── style-map.yaml       # эффективная карта стилей
+│   └── report.md            # отчёт о конвертации
+└── out/latex/               # только при --format tex
+```
+
+В `book.yaml` добавляется необязательный блок:
+
+```yaml
+import:
+  source: "import/manuscript.docx"
+  source_sha256: "..."
+  engine: "pandoc"
+  imported_at: "2026-12-13T12:00:00Z"
+  split: "heading:1"
+  format: "tex"
+```
+
+Правила:
+
+1. Markdown — канон. TeX-файлы в `out/latex/` — производный экспорт;
+   их правки не попадут в книгу без обратного импорта (в 0.1 не поддержан).
+2. Каждая импортированная глава приводится к контракту раздела 9.3:
+   ровно один H1, нумерованные H2, `## Упражнения` при необходимости.
+3. H1 берётся из заголовка Word; если его нет — из `title` в `book.yaml`
+   или из имени файла, с предупреждением.
+4. Изображения копируются в `figures/imported/<chapter>/`, имена
+   нормализуются, ссылки переписываются на POSIX-пути.
+5. Таблицы → pipe tables. Объединённые ячейки, вложенные таблицы и
+   text boxes не поддерживаются: в отчёт попадает предупреждение.
+6. Сноски → `[^n]`; комментарии, треки изменений и скрытый текст
+   по умолчанию отбрасываются с записью в отчёт.
+7. Формулы Word (OMML) конвертируются в `$...$`/`$$...$$` при наличии
+   Pandoc; иначе вставляется placeholder и предупреждение.
+8. Код определяется по style map (`Code`, `Source Code`, `Preformatted Text`);
+   без style map — по моноширинному шрифту, с предупреждением.
+9. Стили Word сопоставляются через `import/style-map.yaml`; карта
+   поставляется с шаблонами и может быть переопределена `--style-map`.
+10. Оригинал не изменяется; `source_sha256` позволяет заметить,
+    что документ обновился после импорта (правило `check`).
+11. Повторный импорт в существующий проект в 0.1 не поддерживается:
+    только новый проект или `--force` для полной перезаписи.
+12. `import/report.md` — часть проекта: в нём перечислены главы,
+    изображения, таблицы, сноски, неподдержанные объекты и команда
+    для повторного импорта.
+13. Имена глав — `NN-slug.md`; slug транслитерируется из заголовка,
+    номера выдаёт `numbering.py`. Импортированные главы получают
+    `status: draft`, `target_words` — из фактического объёма с запасом
+    или из пресета.
+
+Пример `import/style-map.yaml`:
+
+```yaml
+styles:
+  "Heading 1": { role: chapter, level: 1 }
+  "Heading 2": { role: section, level: 2 }
+  "Заголовок 1": { role: chapter, level: 1 }
+  "Quote": { role: blockquote }
+  "Code": { role: code, lang: text }
+  "Figure Caption": { role: figure_caption }
+```
+
+Локализованные имена стилей (`Заголовок 1`, `Überschrift 1` и т. п.)
+добавляются в карту по мере необходимости; неизвестный стиль не ломает
+импорт, а даёт warning.
+
 ---
 
 ## 10. Шаблоны
@@ -841,6 +1102,10 @@ Note: штраф растёт, когда правильному ответу д
 ```
 
 Английская версия — те же разделы с английскими заголовками.
+
+Для проекта, созданного через `import`, добавляется раздел
+`## 10. Источник и импорт` со ссылкой на `import/report.md`, хешем
+исходника и перечнем потерь конвертации.
 
 ### 10.2. `AUTHORING.md`
 
@@ -945,6 +1210,11 @@ TODO.
 | Слова ниже 60% `target_words` | warning |
 | Слова ниже 500 | warning |
 | TODO/placeholder в главе | warning |
+| Импортированная глава без H1 | warning |
+| `import.source` не найден или sha256 не совпадает | warning |
+| Placeholder `<!-- import:unsupported ... -->` в главе | warning |
+| Изображение из `figures/imported/` не найдено | error |
+| Блок `import` есть, а `import/report.md` отсутствует | info |
 | Сырой HTML вне разрешённых блоков | warning |
 | CRLF | warning |
 | Файлы в каталоге глав, не указанные в YAML | warning |
@@ -1032,6 +1302,10 @@ skribisto tex --pdf          # .tex + PDF
 
 `init --with-tex` записывает `build.pipeline: latex`; `init --without-tex` —
 `weasyprint`.
+
+`import --format tex` использует этот же пайплайн: сначала создаёт
+Markdown-канон, затем экспортирует `out/latex/`. TeX-файлы не становятся
+источником истины и не участвуют в `check` как авторские главы.
 
 ### 13.2. Конвертация
 
@@ -1128,6 +1402,9 @@ TeX Live / MacTeX должны содержать:
 - `PLAN.md`, если нет и `--with-plan`;
 - `AUTHORING.md`, если нет и `--with-authoring`.
 
+`adopt` не импортирует DOC/DOCX: для готовой рукописи используйте
+`skribisto import`, для существующего книжного проекта — `adopt`.
+
 ### 14.3. Отчёт
 
 ```text
@@ -1170,10 +1447,15 @@ Run: skribisto check && skribisto build --tex
 |---|---|---|---|
 | WeasyPrint | `brew install pango libffi` | `libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libffi-dev` | `pango cairo gdk-pixbuf2` |
 | Pandoc | `brew install pandoc` | `pandoc` | `pandoc` |
+| LibreOffice (`soffice`) для `.doc` | `brew install --cask libreoffice` | `libreoffice-writer` | `libreoffice-writer` |
 | XeLaTeX | MacTeX | `texlive-xetex texlive-lang-cyrillic texlive-latex-extra` | `texlive-xetex texlive-lang-cyrillic` |
 | Tectonic | `brew install tectonic` | `tectonic` | `tectonic` |
 
 `doctor` печатает именно эти команды для текущей ОС.
+
+`python-docx` ставится из Python и не требует системных библиотек.
+LibreOffice нужен только для старого `.doc`; `.docx` импортируется
+и без него — через Pandoc или `python-docx`.
 
 ### 15.3. Шрифты
 
@@ -1188,6 +1470,7 @@ Run: skribisto check && skribisto build --tex
 - UTF-8 и LF при записи;
 - проверка выхода за корень через `resolve()` + `is_relative_to()`;
 - subprocess — только списком аргументов, без shell;
+- импорт использует `tempfile.TemporaryDirectory` и не пишет вне проекта;
 - `webbrowser.open` для `--open`;
 - `http.server` для preview.
 
@@ -1211,26 +1494,30 @@ Run: skribisto check && skribisto build --tex
 | `python-slugify` | slug с транслитерацией |
 | `pypdf` | число страниц, метаданные |
 | `matplotlib` | формулы через mathtext |
+| `python-docx` | нативное чтение DOCX без LibreOffice |
 
 ### 16.2. Extras
 
 ```toml
 [project.optional-dependencies]
 latex = ["pypandoc-binary>=1.15"]
+import = ["pypandoc-binary>=1.15"]   # высокое качество DOCX → Markdown
 dev = [
   "pytest", "pytest-cov", "ruff", "mypy", "build", "twine",
 ]
 ```
 
 `uv sync --all-extras` ставит всё, что можно поставить из Python.
-Системные Pango/TeX остаются на пользователе и проверяются `doctor`.
+Системные Pango/TeX/LibreOffice остаются на пользователе и проверяются
+`doctor`. Без extra `[import]` импорт `.docx` работает через `python-docx`,
+но теряет часть возможностей Pandoc (формулы, сложные сноски, таблицы).
 
 ### 16.3. `pyproject.toml`
 
 - build backend: `hatchling`;
 - `[project.scripts] skribisto = "skribisto.cli:main"`;
 - `src/` layout;
-- шаблоны включены в wheel;
+- шаблоны включены в wheel, включая `import/style-map.yaml` и `report.md.j2`;
 - версия `0.1.0`;
 - лицензия MIT;
 - README и docs в sdist.
@@ -1253,6 +1540,9 @@ dev = [
 - `markdown.py`: snippet, include, formula, callout, защита от циклов;
 - `scaffold.py`: init ru/en, состав файлов, demo;
 - `adopt.py`: копия legacy, отсутствие перезаписи;
+- `doc_import.py`: разбиение, style map, изображения, сноски, пустые главы;
+- `importers/split.py`: auto/heading/page-break/regex, части;
+- `importers/doc.py`: `.doc` без LibreOffice — понятная ошибка;
 - `check.py`: каждое правило и severity;
 - `tex_engine.py`: выбор движка, отсутствие движка.
 
@@ -1264,7 +1554,13 @@ dev = [
 - `build --only` → отдельный PDF;
 - `tex` → `main.tex`, `preamble.tex`, главы;
 - `tex --pdf` — только если есть движок (иначе skip);
-- `adopt` копии legacy → build.
+- `adopt` копии legacy → build;
+- `import` DOCX → `check` → `build` в tmp;
+- `import --format tex` → `out/latex/main.tex`;
+- `import --dry-run` ничего не пишет и печатает план;
+- `.doc` через LibreOffice (skip, если `soffice` нет).
+- DOCX-фикстуры генерируются `python-docx` в `conftest.py`; один эталонный
+  `.docx` может коммититься для проверки реального файла.
 
 ### 17.3. CLI
 
@@ -1273,13 +1569,18 @@ dev = [
 - коды возврата;
 - `--json`;
 - ошибки без traceback;
-- `--dry-run` ничего не пишет.
+- `--dry-run` ничего не пишет;
+- `import`: исходный DOC/DOCX не изменён, `--json` содержит отчёт,
+  `--force` требуется для непустого каталога.
 
 ### 17.4. Golden
 
 - `book.yaml` для ru/en;
+- `book.yaml` после импорта (блок `import`, главы);
 - `PLAN.md` для research/textbook;
 - `AUTHORING.md` для ru/en;
+- `import/report.md` (структура, не побайтово);
+- Markdown-структура импортированных глав;
 - фрагмент HTML (TOC, главы);
 - `main.tex` (структура, не побайтово).
 
@@ -1298,14 +1599,19 @@ steps:
   - uv run skribisto init demo --demo --no-git
   - uv run skribisto build
   - uv run skribisto tex
+  - uv run skribisto import tests/fixtures/docx/simple.docx --to demo-import --no-git
+  - uv run skribisto --project demo-import check
+  - uv run skribisto --project demo-import build
 ```
 
 LaTeX-компиляция — отдельная необязательная job (TeX Live/Tectonic),
-не блокирует основной CI.
+не блокирует основной CI. То же для `.doc` и LibreOffice: отдельная
+необязательная job, потому что `soffice` тяжёлый.
 
 ### 17.6. Производительность
 
 - demo build < 5 c на CI;
+- импорт DOCX на 300 страниц — без квадратичных алгоритмов, замер в docs;
 - формульный кэш;
 - `--only` для больших книг;
 - большая книга (500+ страниц) — приемлемое время, замер в docs.
@@ -1321,8 +1627,9 @@ LaTeX-компиляция — отдельная необязательная j
 | `docs/ARCHITECTURE.md` | модули и поток данных |
 | `docs/BOOK_FORMAT.md` | схема `book.yaml`, контракт главы |
 | `docs/CLI.md` | все команды и опции |
+| `docs/IMPORT.md` | DOC/DOCX → Markdown/TeX, style map, ограничения |
 | `docs/MIGRATION.md` | `adopt` для `kev` и `girls_analys` |
-| `docs/TROUBLESHOOTING.md` | Pango, шрифты, TeX, Pandoc |
+| `docs/TROUBLESHOOTING.md` | Pango, шрифты, TeX, Pandoc, LibreOffice |
 
 README должен содержать:
 
@@ -1332,9 +1639,12 @@ uv run skribisto init my-book --title "..." --lang ru
 cd my-book
 uv run skribisto check
 uv run skribisto build --open
+
+# или из готовой рукописи:
+uv run skribisto import manuscript.docx --to my-book --title "..." --lang ru
 ```
 
-и раздел «macOS/Linux system dependencies».
+и раздел «macOS/Linux system dependencies», включая LibreOffice для `.doc`.
 
 ---
 
@@ -1345,6 +1655,8 @@ uv run skribisto build --open
 - [x] Изучить `kev/book` и `girls_analys/book`.
 - [x] Зафиксировать требования.
 - [x] Написать этот план.
+- [x] Добавить в план импорт DOC/DOCX с разбиением на главы и экспортом
+  в Markdown/TeX.
 - [ ] Согласовать план с пользователем.
 
 ### M1. Каркас и генерация проекта
@@ -1403,7 +1715,22 @@ uv run skribisto build --open
 **Готово, когда:** копия `kev/book` проходит `check` и собирается без
 изменения исходной структуры; оригиналы не изменены.
 
-### M6. Полировка и релиз 0.1.0
+### M6. Импорт DOC/DOCX
+
+- `importers/docx.py`, `importers/doc.py`, `importers/split.py`,
+  `doc_import.py`.
+- `import` CLI: `--split`, `--chapter-level`, `--part-level`, `--style-map`,
+  `--engine`, `--format`, `--dry-run`, `--json`.
+- Извлечение изображений, таблиц, сносок; отчёт `import/report.md`.
+- `--format tex` через `latex_builder.py`.
+- `doctor --import`: Pandoc, python-docx, LibreOffice.
+- Тесты: fixtures DOCX, split, `.doc` при наличии LibreOffice.
+
+**Готово, когда:** `skribisto import sample.docx --to demo-import` создаёт
+проект, который проходит `check` и собирается в PDF; `.doc` работает через
+LibreOffice или падает с понятной подсказкой; исходный файл не изменён.
+
+### M7. Полировка и релиз 0.1.0
 
 - README, docs, CHANGELOG, LICENSE.
 - CI Ubuntu/macOS.
@@ -1423,7 +1750,7 @@ uv run skribisto build --open
 |---|---|
 | Pango/WeasyPrint не ставится на macOS | `doctor`, README, CI на macOS, точные brew-команды |
 | TeX отсутствует или неполный | LaTeX опционален, `doctor --latex`, понятная ошибка, `[latex]` extra |
-| Pandoc недоступен | `pypandoc-binary` в extra, затем системный pandoc, затем ошибка с инструкцией |
+| Pandoc недоступен | `python-docx` для DOCX, `pypandoc-binary` в extra, затем системный pandoc; для TeX — ошибка с инструкцией |
 | Кириллица/шрифты | CSS fallback, `\IfFontExistsTF`, smoke-тест с русским текстом |
 | Старые книги используют `src/` и raw HTML | `adopt` сохраняет структуру, preprocessing поддерживает оба формата |
 | YAML теряет комментарии | `ruamel.yaml` round-trip + тест |
@@ -1431,6 +1758,10 @@ uv run skribisto build --open
 | Долгая сборка большой книги | формульный кэш, `--only`, `--watch`, отсутствие лишних зависимостей |
 | Path traversal через include | `resolve()` + `is_relative_to()` + тесты |
 | Разные версии pandoc/TeX дают разный вывод | документировать, golden-тесты только на структуру |
+| Сложная вёрстка DOCX теряется | style map, `import/report.md`, Markdown-канон, warning-правила |
+| `.doc` требует LibreOffice | `.docx` работает без него; `doctor --import`; понятная ошибка |
+| Word-стили локализованы или не заданы | style map + `--split-regex` + auto-определение + warning |
+| Импорт создаёт второй источник истины (TeX) | TeX только в `out/latex/`, не участвует в `check` как авторская глава |
 | Слишком большой scope | non-goals, MVP 0.1, поэтапные milestones |
 
 ---
@@ -1447,11 +1778,19 @@ uv run skribisto build --open
 8. `skribisto tex` работает без TeX (только `.tex`).
 9. `skribisto adopt` на копиях `kev` и `girls_analys` не меняет исходную
    структуру и собирает книгу.
-10. `skribisto doctor` объясняет, чего не хватает, для macOS и Linux.
-11. Тесты и CI зелёные на Ubuntu и macOS.
-12. README, `docs/BOOK_FORMAT.md`, `docs/MIGRATION.md` написаны.
-13. Demo-книга собирается в CI.
-14. Тег `v0.1.0`.
+10. `skribisto import` создаёт проект из `.docx`, разбивает рукопись
+    на главы, проходит `check` и собирается в PDF.
+11. `skribisto import --format tex` создаёт `out/latex/` с `main.tex`
+    и главами.
+12. `skribisto import` для `.doc` работает через LibreOffice или даёт
+    понятную ошибку с подсказкой `doctor --import`.
+13. Исходный DOC/DOCX не изменён, `import/report.md` создан.
+14. `skribisto doctor` объясняет, чего не хватает, для macOS и Linux.
+15. Тесты и CI зелёные на Ubuntu и macOS.
+16. README, `docs/BOOK_FORMAT.md`, `docs/IMPORT.md`, `docs/MIGRATION.md`
+    написаны.
+17. Demo-книга собирается в CI.
+18. Тег `v0.1.0`.
 
 ---
 
@@ -1462,10 +1801,15 @@ uv run skribisto build --open
 | Имя | `skribisto` |
 | Пресеты | 12 штук, данные в YAML, включая учебные работы |
 | Preview | без auto-reload, только `--watch` |
-| EPUB | не нужен |
+| EPUB/MOBI | не нужны, вне 0.1 |
 | Demo-книга | коммитится в `examples/demo-book/` |
 | Языки шаблонов | русский и английский, по умолчанию русский |
 | LaTeX | опциональный; выбор `--tex` / `--no-tex` / `--pipeline` |
+| Импорт DOC/DOCX | входит в 0.1, команда `import` |
+| Разбиение рукописи | по стилям заголовков, затем по разрывам страниц; `--split`, `--split-regex` |
+| Формат импорта | Markdown — канон; `--format tex` — дополнительный экспорт в `out/latex/` |
+| `.doc` | через LibreOffice; без него — понятная ошибка и `doctor --import` |
+| Оригинал DOC/DOCX | копируется в `import/`, не изменяется |
 | Структура существующих книг | сохраняется, `src/` не переименовывается |
 | Базовый PDF | WeasyPrint |
 | LaTeX PDF | XeLaTeX/LuaLaTeX/Tectonic |
@@ -1486,5 +1830,11 @@ uv run skribisto build --open
    пользователь.
 3. EPUB не нужен и в 0.1 не входит.
 4. `examples/demo-book/` коммитится целиком.
+5. Добавлен импорт DOC/DOCX: `skribisto import` создаёт проект, разбивает
+   рукопись на главы по заголовкам или разрывам страниц, конвертирует
+   в Markdown и опционально экспортирует TeX. Markdown остаётся источником
+   истины, TeX — производным артефактом.
+6. `.docx` читается через Pandoc (extra `[import]`) или `python-docx`;
+   `.doc` — через LibreOffice (`soffice`).
 
 Следующий шаг — M1: каркас пакета, `init`, шаблоны ru/en, каталог пресетов.
