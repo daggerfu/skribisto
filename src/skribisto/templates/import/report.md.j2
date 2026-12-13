@@ -3,7 +3,7 @@
 - Исходник / Source: `{{ source }}`
 - SHA-256: `{{ source_sha256 }}`
 - Движок / Engine: `{{ engine }}`
-- Разбиение / Split: `{{ split }}`
+- Разбиение / Split: `{{ split }}` (режим / mode: `{{ split_mode }}`)
 - Формат / Format: `{{ format }}`
 - Дата / Date: {{ imported_at }}
 
@@ -38,8 +38,13 @@
 ## Повторный импорт / Re-run
 
 ```bash
-skribisto import {{ source_original }} --to {{ project_name }} \
-  --split {{ split }} --format {{ format }}
+skribisto import {{ source_original }} --to {{ target_arg }} \
+  --split {{ split_mode }} --chapter-level {{ chapter_level }} \
+  --part-level {{ part_level }} --min-words {{ min_words }} \
+  --images {{ images_arg }} --engine {{ engine_arg }} \
+{% if split_regex_arg %}  --split-regex {{ split_regex_arg }} \
+{% endif %}{% if not keep_source %}  --no-keep-source \
+{% endif %}  --format {{ format }}
 ```
 
 Markdown остаётся каноном. TeX-файлы в `out/latex/` — производный экспорт;

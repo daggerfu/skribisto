@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import shlex
 import shutil
 import tempfile
 from dataclasses import dataclass, field
@@ -145,6 +146,7 @@ def _description(body: str) -> str | None:
         if not stripped or stripped.startswith(("#", "|", ">", "!", "```", "<!--")):
             continue
         value = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", stripped)
+        value = re.sub(r"\\([\\`*_{}\[\]()#+|<>~-])", r"\1", value)
         value = re.sub(r"[*_`]+", "", value)
         value = re.sub(r"<[^>]+>", "", value)
         value = re.sub(r"\s+", " ", value).strip()
@@ -581,6 +583,14 @@ def import_document(
             source_sha256=source_sha256,
             engine=conversion.engine,
             split=split_result.strategy,
+            split_mode=split,
+            chapter_level=chapter_level,
+            part_level=part_level,
+            split_regex_arg=shlex.quote(split_regex) if split_regex else "",
+            min_words=min_words,
+            images_arg=shlex.quote(images_base.as_posix()),
+            engine_arg="pandoc" if engine == "pypandoc" else engine,
+            keep_source=keep_source,
             format=format,
             imported_at=imported_at,
             chapters=[
@@ -594,8 +604,8 @@ def import_document(
             ],
             images=sorted(pending.values()),
             warnings=warnings,
-            source_original=str(source),
-            project_name=target.name,
+            source_original=shlex.quote(str(source)),
+            target_arg=shlex.quote(str(target)),
         )
         (target / "import" / "report.md").write_text(
             report, encoding="utf-8", newline="\n"
